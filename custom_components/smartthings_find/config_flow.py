@@ -103,6 +103,11 @@ class SmartThingsFindConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "missing_jsessionid"
             else:
                 data = {CONF_JSESSIONID: jsessionid}
+                if self.reauth_entry:
+                    return self.async_update_reload_and_abort(
+                        self.reauth_entry,
+                        data=data,
+                    )
                 return self.async_create_entry(title="SmartThings Find", data=data)
 
         data_schema = vol.Schema({
