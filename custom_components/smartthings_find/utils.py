@@ -258,13 +258,22 @@ async def get_devices(hass: HomeAssistant, session: aiohttp.ClientSession, entry
     url = f"{URL_DEVICE_LIST}?_csrf={hass.data[DOMAIN][entry_id]['_csrf']}"
     async with session.post(url, headers={'Accept': 'application/json'}, data={}) as response:
         if response.status != 200:
-            _LOGGER.error(f"Failed to retrieve devices [{response.status}]: {await response.text()}")
-            if response.status == 404:
+            res_text = await response.text()
+            _LOGGER.error(f"Failed to retrieve devices [{response.status}]: {res_text}")
+            if response.status in (401, 403, 404):
                 _LOGGER.warn(
-                    f"Received 404 while trying to fetch devices -> Triggering reauth")
+                    f"Received {response.status} while trying to fetch devices -> Triggering reauth")
                 raise ConfigEntryAuthFailed(
-                    "Request to get device list failed: 404")
+                    f"Request to get device list failed: {response.status}")
             return []
+        if 'application/json' not in response.headers.get('Content-Type', ''):
+            # Samsung responds with an HTML login page (still status 200) once
+            # the session has expired instead of an error status code.
+            res_text = await response.text()
+            _LOGGER.error(
+                f"Received non-JSON response while fetching devices (session likely expired): '{res_text[:250]}...'")
+            raise ConfigEntryAuthFailed(
+                "Session expired: received non-JSON response while fetching device list")
         response_json = await response.json()
         devices_data = response_json["deviceList"]
         devices = []
@@ -339,6 +348,14 @@ async def get_device_location(hass: HomeAssistant, session: aiohttp.ClientSessio
             _LOGGER.debug(
                 f"[{dev_name}] Location response ({response.status})")
             if response.status == 200:
+                if 'application/json' not in response.headers.get('Content-Type', ''):
+                    # Samsung responds with an HTML login page (still status 200)
+                    # once the session has expired, instead of an error status.
+                    res_text = await response.text()
+                    _LOGGER.error(
+                        f"[{dev_name}] Received non-JSON response (session likely expired): '{res_text[:250]}...'")
+                    raise ConfigEntryAuthFailed(
+                        "Session expired: received non-JSON response from SmartThings Find")
                 data = await response.json()
                 res = {
                     "dev_name": dev_name,
@@ -469,7 +486,7 @@ async def get_device_location(hass: HomeAssistant, session: aiohttp.ClientSessio
                 # Our session is not valid anymore. Refreshing the CSRF Token ist not
                 # enough at this point. Instead we have to ask the user to  go through
                 # the whole auth flow again
-                if res_text == 'Logout' or response.status == 401:
+                if res_text == 'Logout' or response.status in (401, 403):
                     raise ConfigEntryAuthFailed(
                         f"Session not valid anymore, received status_code of {response.status} with response '{res_text}'")
 
