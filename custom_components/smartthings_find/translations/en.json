@@ -3,9 +3,38 @@
     "abort": {
       "reauth_successful": "Reauthentication successful."
     },
-    "progress": {
-      "task_stage_one": "Preparing, please wait...",
-      "task_stage_two": "To login please scan the following QR Code with your Galaxy device. You can also login using this browser by clicking [here]({url}). \n\n![QR Code](data:image/png;base64,{qr_code})\n\nUnable to scan the code? Go to [signin.samsung.com/key](https://signin.samsung.com/key/) and enter the following code:\n\n## ```{code}```\n"
+    "step": {
+      "user": {
+        "title": "SmartThings Find - Login",
+        "description": "Choose how you want to log in to your Samsung account.",
+        "menu_options": {
+          "oauth": "Log in with Samsung account",
+          "manual": "Enter session ID manually"
+        }
+      },
+      "oauth": {
+        "title": "Login failed",
+        "description": "{error_msg}\n\nSubmit to try again."
+      },
+      "oauth_code": {
+        "title": "Sign in to your Samsung Account",
+        "description": "1. Open [this sign-in link]({login_url}) and log in to your Samsung Account.\n2. The browser will then try to open an `ms-app://...` address and show an error, or ask to open an external app. That is expected — cancel any app prompt and leave the tab open.\n3. Open your browser's developer tools (F12), go to **Network** or **Console**, and copy the full address starting with `ms-app://`.\n4. Paste it below.\n\nCopy the `ms-app://` address itself, not the address of the visible error page.\n\n{error_msg}",
+        "data": {
+          "redirect_url": "The ms-app:// address"
+        }
+      },
+      "manual": {
+        "title": "Manual login",
+        "description": "Visit https://smartthingsfind.samsung.com/, log in, open your browser's developer tools and copy the JSESSIONID cookie value.",
+        "data": {
+          "jsessionid": "JSESSIONID"
+        }
+      }
+    },
+    "error": {
+      "login_error": "Initialization failed: {error_msg}",
+      "auth_failed": "Authentication failed. Please check the URL and try again.",
+      "missing_jsessionid": "Please enter a JSESSIONID value."
     }
   },
   "options": {

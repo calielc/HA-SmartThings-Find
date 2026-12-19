@@ -3,9 +3,38 @@
     "abort": {
       "reauth_successful": "Erfolgreich authentifiziert."
     },
-    "progress": {
-      "task_stage_one": "Vorbereitung läuft, bitte warten...",
-      "task_stage_two": "Bitte scanne den QR Code mit deinem Galaxy-Gerät, um dich anzumelden. Alternativ kannst du dich direkt im Browser anmelden, indum du [hier]({url}) klickst. \n\n![QR Code](data:image/png;base64,{qr_code})\n\nCode kann nicht gescannt werden? Gehe auf [signin.samsung.com/key](https://signin.samsung.com/key/) und gib den folgenden Code ein:\n\n## ```{code}```\n"
+    "step": {
+      "user": {
+        "title": "SmartThings Find - Anmeldung",
+        "description": "Wähle, wie du dich mit deinem Samsung-Konto anmelden möchtest.",
+        "menu_options": {
+          "oauth": "Mit Samsung-Konto anmelden",
+          "manual": "Sitzungs-ID manuell eingeben"
+        }
+      },
+      "oauth": {
+        "title": "Anmeldung fehlgeschlagen",
+        "description": "{error_msg}\n\nBestätige, um es erneut zu versuchen."
+      },
+      "oauth_code": {
+        "title": "Mit Samsung-Konto anmelden",
+        "description": "1. Öffne [diesen Anmeldelink]({login_url}) und melde dich mit deinem Samsung-Konto an.\n2. Der Browser versucht danach, eine `ms-app://...`-Adresse zu öffnen und zeigt einen Fehler oder fragt nach einer externen App. Das ist erwartet — brich einen App-Dialog ab und lasse den Tab geöffnet.\n3. Öffne die Entwicklertools deines Browsers (F12), gehe zu **Netzwerk** oder **Konsole** und kopiere die vollständige Adresse, die mit `ms-app://` beginnt.\n4. Füge sie unten ein.\n\nKopiere die `ms-app://`-Adresse selbst, nicht die Adresse der sichtbaren Fehlerseite.\n\n{error_msg}",
+        "data": {
+          "redirect_url": "Die ms-app://-Adresse"
+        }
+      },
+      "manual": {
+        "title": "Manuelle Anmeldung",
+        "description": "Besuche https://smartthingsfind.samsung.com/, melde dich an, öffne die Entwicklertools deines Browsers und kopiere den Wert des JSESSIONID-Cookies.",
+        "data": {
+          "jsessionid": "JSESSIONID"
+        }
+      }
+    },
+    "error": {
+      "login_error": "Initialisierung fehlgeschlagen: {error_msg}",
+      "auth_failed": "Authentifizierung fehlgeschlagen. Bitte überprüfe die URL und versuche es erneut.",
+      "missing_jsessionid": "Bitte gib einen JSESSIONID-Wert ein."
     }
   },
   "options": {
