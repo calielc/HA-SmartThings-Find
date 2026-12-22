@@ -23,7 +23,7 @@ from .utils import fetch_csrf, get_devices, get_device_location
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.DEVICE_TRACKER, Platform.BUTTON, Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.DEVICE_TRACKER, Platform.BUTTON, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.IMAGE]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the SmartThings Find component."""
