@@ -22,7 +22,10 @@ This integration does **not** allow you to perform actions based on button press
 - **Feature Constraints**: The integration can only support features available on the [SmartThings Find website](https://smartthingsfind.samsung.com/). For instance, stopping a SmartTag from ringing is not possible due to API limitations (while other devices do support this; not yet implemented)
 
 ## Notes on authentication
-The integration simulates Samsung login using QR code. It stores the retrieved JSESSIONID-Cookie and uses it for further requests. **It is not yet known, how long exactly the session is valid!** While it did work at least for several weeks for me and others, there's no definite answer and the session might become invalid anytime! As a precaution I implemented a reauth-flow: In case the session expires, Home Assistant will inform you and you can easily repeat the QR code login process.
+Samsung removed QR-code account login, so the config flow now offers two ways to connect:
+
+- **Log in with Samsung account** (recommended): a real sign-in to your Samsung Account. The integration stores Samsung's long-lived account token and uses it to create a new SmartThings Find web session whenever the old one expires, so you never have to paste a session ID again. You only sign in again if Samsung revokes that token (for example after a password change). This path is a reverse-engineered protocol and has seen limited real-world testing; if it fails for you, please open an issue with the (redacted) error.
+- **Enter session ID manually** (fallback): visit https://smartthingsfind.samsung.com/, log in, and copy the `JSESSIONID` cookie from your browser's developer tools. This session has no refresh mechanism and **will eventually expire** (how long exactly is not precisely known — it has lasted several weeks for some users). When it does, Home Assistant will prompt you to reauthenticate, at which point you can paste a fresh JSESSIONID or switch to the OAuth login instead.
 
 ## Notes on connection to the devices
 Being able to let a SmartTag ring depends on a phone/tablet nearby which forwards your request via Bluetooth. If your phone is not near your tag, you can't make it ring. The location should still update if any Galaxy device is nearby. 
@@ -60,12 +63,12 @@ By default active mode is enabled for SmartTags but disabled for any other devic
 
 1. Go to the Integrations page  
 2. Search for "SmartThings *Find*" (**do not confuse this with the built-in SmartThings integration!**)  
-3. Visit https://smartthingsfind.samsung.com/ and log in with your Samsung account.  
-4. Open Developer Tools in your browser.  
-5. Follow the instructions below and copy the JSESSIONID value:  
-![screenshot](media/alternative_login_flow.png)  
-6. Enter your JSESSIONID into Home Assistant.  
-7. Wait a few seconds for the integration to be ready.
+3. Choose a login method:
+   - **Log in with Samsung account**: click the provided link and log in. The browser then tries to open an `ms-app://...` address and shows an error, which is expected. Open the browser's developer tools (F12), go to **Network** or **Console**, copy the full address that starts with `ms-app://` (not the address of the visible error page) and paste it back into Home Assistant.
+   - **Enter session ID manually**: visit https://smartthingsfind.samsung.com/, log in, open your browser's Developer Tools, and copy the JSESSIONID value:  
+   ![screenshot](media/alternative_login_flow.png)  
+   Then enter it into Home Assistant.
+4. Wait a few seconds for the integration to be ready.
 
 ## Debugging
 
