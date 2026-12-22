@@ -4,8 +4,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory
 
 from .const import DOMAIN
+from .entity import SmartThingsFindEntity
 from .utils import get_battery_level
 
 _LOGGER = logging.getLogger(__name__)
@@ -17,7 +19,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
     entities = []
     for device in devices:
-        entities += [DeviceBatterySensor(hass, coordinator, device)]
+        entities += [DeviceBatterySensor(hass, coordinator, device), LastSeenSensor(coordinator, device)]
     async_add_entities(entities)
 
 
@@ -60,3 +62,17 @@ class DeviceBatterySensor(SensorEntity):
     def state(self):
         ops = self.coordinator.data.get(self.device_id, {}).get('ops', [])
         return get_battery_level(self.name, ops)
+
+
+class LastSeenSensor(SmartThingsFindEntity, SensorEntity):
+    """When the location in use was recorded, not when Home Assistant polled."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator, device: dict) -> None:
+        super().__init__(coordinator, device, "device_last_seen", "Last seen")
+
+    @property
+    def native_value(self):
+        return (self.tag_data.get("used_loc") or {}).get("gps_date")
